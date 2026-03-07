@@ -6,11 +6,16 @@
 <style>
 body{
   margin:0;
-  font-family:Arial;
-  background:#5D4037;
+  font-family: 'Arial', sans-serif;
+  background: linear-gradient(135deg,#5D4037,#9b59b6);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-size: cover;
   color:white;
   text-align:center;
+  padding:0;
 }
+
 .screen{
   display:none;
   padding-top:60px;
@@ -18,19 +23,38 @@ body{
 #startScreen{
   display:block;
 }
+h1,h2,h3{
+  text-shadow: 2px 2px #333;
+}
 button{
   padding:10px 20px;
   font-size:18px;
   border:none;
-  border-radius:10px;
+  border-radius:12px;
   cursor:pointer;
   margin:5px;
+  font-weight:bold;
+  transition: all 0.2s ease;
+}
+button:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 4px rgba(0,0,0,0.3);
+}
+button:active{
+  transform: translateY(1px);
+  box-shadow: 0 2px rgba(0,0,0,0.3);
 }
 #letters button{
   font-size:24px;
-  background:white;
+  background:#f1c40f;
   color:black;
   padding:12px 18px;
+  border-radius:10px;
+  transition: all 0.2s ease;
+}
+#letters button:hover{
+  background:#f39c12;
+  color:white;
 }
 #levels{
   display:grid;
@@ -40,16 +64,99 @@ button{
 }
 .levelBtn{
   font-size:18px;
-  border-radius:10px;
+  border-radius:12px;
   border:none;
   padding:10px;
+  font-weight:bold;
+  transition: all 0.2s ease;
 }
-.open{ background:#A0522D; color:white; }
-.lock{ background:gray; color:white; }
-.completed{ background:gold; color:black; }
-#answer{ font-size:30px; margin:20px; }
-#topbar{ display:flex; justify-content:space-between; padding:10px 20px; font-size:20px; }
-#hintBtn{ margin-top:10px; padding:8px 16px; background:#FFD700; color:black; font-weight:bold; }
+.levelBtn.open{
+  background: linear-gradient(45deg,#f1c40f,#e67e22);
+  color:black;
+}
+.levelBtn.open:hover{
+  transform: scale(1.05);
+}
+.levelBtn.lock{
+  background:gray;
+  color:white;
+}
+.levelBtn.completed{
+  background: gold;
+  color:black;
+}
+#answer{
+  font-size:30px;
+  margin:20px;
+  min-height:40px;
+  padding:10px;
+  background: rgba(0,0,0,0.2);
+  border-radius:10px;
+}
+#topbar{
+  display:flex;
+  justify-content:space-between;
+  padding:10px 20px;
+  font-size:20px;
+  background: rgba(0,0,0,0.2);
+  border-radius:15px;
+  margin:0 20px 20px 20px;
+}
+#hintBtn{
+  margin-top:10px;
+  padding:10px 18px;
+  background: linear-gradient(45deg,#2ecc71,#27ae60);
+  color:white;
+  font-weight:bold;
+  border-radius:10px;
+}
+#hintBtn:hover{
+  background: linear-gradient(45deg,#27ae60,#2ecc71);
+}
+#message{
+  font-size:24px;
+  margin-top:15px;
+  font-weight:bold;
+  text-shadow: 1px 1px #000;
+}
+#waitScreen h2{
+  color:#E74C3C;
+  font-size:2em;
+}
+#waitScreen p{
+  font-size:18px;
+}
+#timer{
+  font-size:22px;
+  font-weight:bold;
+  margin-top:10px;
+  background: rgba(0,0,0,0.2);
+  padding:10px;
+  border-radius:10px;
+}
+
+/* أزرار أعلى اليمين بالأيموجي في شاشة المراحل فقط */
+#topButtons{
+  position:absolute;
+  top:10px;
+  right:10px;
+  display:flex;
+  gap:5px;
+  z-index:1000;
+}
+#topButtons button{
+  font-size:22px;
+  padding:5px 8px;
+  border-radius:8px;
+  background: rgba(0,0,0,0.3);
+  color:white;
+  border:none;
+  cursor:pointer;
+  transition: all 0.2s ease;
+}
+#topButtons button:hover{
+  background: rgba(0,0,0,0.6);
+}
 </style>
 </head>
 <body>
@@ -59,9 +166,17 @@ button{
   <button onclick="openLevels()">بدأ اللعب</button>
 </div>
 
-<div id="levelsScreen" class="screen">
+<!-- شاشة المراحل مع أزرار أعلى اليمين -->
+<div id="levelsScreen" class="screen" style="position:relative;">
   <h2>اختر المرحلة</h2>
-  <div id="levels"></div>
+
+  <!-- الأزرار الصغيرة بالأيموجي تنقلك لصفحة مباشرة -->
+  <div id="topButtons">
+    <button onclick="window.location.href='settings.html'">⚙️</button>
+    <button onclick="window.location.href='rewards.html'">🎯</button>
+  </div>
+
+  <div id="levels" style="margin-top:50px;"></div>
 </div>
 
 <div id="gameScreen" class="screen">
@@ -166,11 +281,9 @@ function addLetter(l){
     if(answer===words[level]){
       document.getElementById("message").innerHTML="🎉 صحيح!";
 
-      // إضافة المرحلة الحالية كمكتملة
       if(!completed.includes(level)) completed.push(level);
       localStorage.setItem("completed",JSON.stringify(completed));
 
-      // إضافة 10 عملات
       coins += 10;
       localStorage.setItem("coins", coins);
       updateCoins();
@@ -238,4 +351,4 @@ function watchAd(){
 updateCoins();
 </script>
 </body>
-  </html>
+</html>
