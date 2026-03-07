@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>⚙️ إعدادات اللعبة</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  font-family: 'Arial', sans-serif;
+  background: linear-gradient(135deg,#5D4037,#8E44AD);
+  color: #fff;
+  margin:0;
+  padding:0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.container {
+  background: rgba(0,0,0,0.35);
+  padding: 35px 25px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  text-align: center;
+  width: 90%;
+  max-width: 400px;
+}
+h2, h3 {
+  margin: 10px 0;
+  text-shadow: 2px 2px #222;
+}
+h2 { font-size: 1.8em; }
+h3 { font-size: 1.4em; margin-top: 25px; }
+
+#topbar {
+  font-size: 1.1em;
+  margin-bottom: 25px;
+  background: rgba(0,0,0,0.25);
+  padding: 10px 15px;
+  border-radius: 20px;
+  display: inline-block;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  width: 100%;
+  max-width: 350px;
+}
+
+.language-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.switch {
+  position: relative;
+  width: 100px;
+  height: 35px;
+  background: gray;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.switch.active { background: #2ECC71; }
+.switch .circle {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 29px;
+  height: 29px;
+  background: #fff;
+  border-radius: 50%;
+  transition: left 0.3s;
+}
+.switch.active .circle {
+  left: 68px;
+}
+.switch-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.1em;
+  margin-bottom: 0;
+}
+
+#codeContainer {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+input {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: none;
+  font-size: 16px;
+  flex: 1 1 150px;
+  max-width: 250px;
+  min-width: 120px;
+}
+button.apply {
+  padding: 10px 15px;
+  border-radius: 10px;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  background: linear-gradient(45deg,#F1C40F,#E67E22);
+  color: #fff;
+  font-weight: bold;
+  box-shadow: 0 4px #d35400;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+button.apply:hover { transform: translateY(-2px); box-shadow: 0 6px #d35400; }
+button.apply:active { transform: translateY(1px); box-shadow: 0 3px #d35400; }
+
+#message {
+  margin-top: 15px;
+  font-size: 1.1em;
+  font-weight: bold;
+  text-shadow:1px 1px #000;
+  word-break: break-word;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>⚙️ إعدادات اللعبة</h2>
+  <div id="topbar">💰 العملات: <span id="coins">100</span></div>
+
+  <!-- اعدادات اللغة -->
+  <h3>اعدادات اللغة :</h3>
+  <div class="language-container">
+    <div class="switch-label">
+      Arabe
+      <div id="arabSwitch" class="switch active" onclick="toggleLanguage('ar')">
+        <div class="circle"></div>
+      </div>
+    </div>
+    <div class="switch-label">
+      English
+      <div id="enSwitch" class="switch" onclick="toggleLanguage('en')">
+        <div class="circle"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- اعدادات الرموز -->
+  <h3>اعدادات الرموز :</h3>
+  <div id="codeContainer">
+    <input type="text" id="codeInput" placeholder="ادخل الكود هنا">
+    <button class="apply" onclick="applyCode()">تطبيق</button>
+  </div>
+
+  <p id="message"></p>
+</div>
+
+<script>
+// العملات
+let coins = parseInt(localStorage.getItem("coins")) || 100;
+document.getElementById("coins").innerText = coins;
+
+// الأكواد
+const codes = {
+  "WELCOME50": 50,
+  "FREE100": 100,
+  "SPINFREE": "لفة مجانية",
+  "BONUS200": 200
+};
+
+// الأكواد المستخدمة لتجنب التكرار
+let usedCodes = JSON.parse(localStorage.getItem("usedCodes")) || [];
+
+function applyCode(){
+  const input = document.getElementById("codeInput").value.trim().toUpperCase();
+  const msg = document.getElementById("message");
+
+  if(usedCodes.includes(input)){
+    msg.innerText = "❌ لقد تم استخدام هذا الكود مسبقًا!";
+  } else if(codes[input] !== undefined){
+    let reward = codes[input];
+    if(typeof reward === "number"){
+      coins += reward;
+      msg.innerText = `🎉 تم تفعيل الكود '${input}' وحصلت على ${reward} عملة!`;
+    } else if(reward === "لفة مجانية"){
+      msg.innerText = `🎉 تم تفعيل الكود '${input}' وحصلت على لفّة مجانية!`;
+    }
+    usedCodes.push(input);
+    localStorage.setItem("usedCodes", JSON.stringify(usedCodes));
+    localStorage.setItem("coins", coins);
+    document.getElementById("coins").innerText = coins;
+  } else {
+    msg.innerText = "❌ الكود غير موجود أو غير صالح!";
+  }
+  document.getElementById("codeInput").value = "";
+}
+
+// سويتش لغة
+function toggleLanguage(lang){
+  const arab = document.getElementById("arabSwitch");
+  const en = document.getElementById("enSwitch");
+
+  if(lang==='ar'){
+    arab.classList.add('active');
+    en.classList.remove('active');
+  } else {
+    en.classList.add('active');
+    arab.classList.remove('active');
+  }
+}
+</script>
+
+</body>
+</html>
